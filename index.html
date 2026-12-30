@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jiso Joy, Java developer</title>
+<meta name="description" content="Jiso Joy is a senior Java developer working on financial platforms with Spring Boot and Kubernetes, and a maker of Android and web apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233a0d22'/%3E%3Cpath d='M19 7v12a5 5 0 0 1-10 0' fill='none' stroke='%23ffc52e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band sun hero"><div class="in">
+  <nav aria-label="Main"><a href="#top" id="top">Jiso Joy</a><div><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#java">Java</a><a href="#contact">Contact</a></div></nav>
+  <div class="grid">
+    <div class="say">
+      <h1>Senior Java developer and app builder</h1>
+      <p>I’m Jiso Joy. At Financial.com I build and release backend features for a platform banks use for market insights. In my own time I make apps for music, filming and algorithms.</p>
+      <div class="row"><a class="btn" href="#experience">See my experience</a><a class="btn line" href="#projects">See my projects</a></div>
+    </div>
+    <div class="phones">
+      <div class="phone"><img src="img/swarsadhana-home.webp" width="500" height="1000" alt="SwarSadhana home screen with today’s practice and a tanpura"></div>
+      <div class="phone"><img src="img/playbyear.webp" width="720" height="1608" alt="Play By Ear drill asking which note was played"></div>
+    </div>
+  </div>
+</div></header>
+<main>
+<section class="band" id="experience"><div class="in">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    <li><div><h3>Senior Java Developer</h3><p>Financial.com</p><p class="note">March 2024 to present</p></div>
+      <div class="text"><ul class="pts">
+        <li>Built document management on Kubernetes volumes, so clients get updated documents without waiting for an app release</li>
+        <li>Developed an import for external portfolios from Excel and CSV files, with position adjustments for analysis and tracking</li>
+        <li>Designed a clean-up flow for expired alerts that reduced backend load</li>
+        <li>Built REST APIs for Vue.js components and redesigned the app’s navigation to be modular</li>
+        <li>Own releases from build to delivery, with Jenkins, ArgoCD, Rancher and Kustomize across several environments</li>
+        <li>Contributed to Java version upgrades and Spring Boot backend work</li>
+      </ul><p class="tech">Java 8, Spring Boot, Kubernetes, MySQL, MariaDB, JUnit</p></div></li>
+    <li><div><h3>Applications Engineer</h3><p>Oracle India</p><p class="note">September 2021 to March 2024</p></div>
+      <div class="text"><ul class="pts">
+        <li>Built features and fixed customer-reported bugs in Oracle CX Sales, a CRM platform with more than 100,000 customers worldwide</li>
+        <li>Developed re-sync logic that updates sales stages when the sales method changes</li>
+        <li>Moved stage creation from ADF to PL/SQL, which made it faster and easier to maintain</li>
+      </ul><p class="tech">Java, Oracle ADF, PL/SQL, Oracle Database</p></div></li>
+    <li><div><h3>Software Engineer</h3><p>TCS</p><p class="note">June 2019 to September 2021</p></div>
+      <div class="text"><ul class="pts"><li>Resolved critical incidents and optimised data workflows for Virgin Media</li></ul><p class="tech">Python, Ab Initio, Oracle SQL, Netezza</p></div></li>
+  </ol>
+  <div class="facts">
+    <div><h3>Skills</h3><p>Java, Spring Boot, REST APIs, microservices, data structures and algorithms, Oracle, MySQL, JUnit</p></div>
+    <div><h3>Tools</h3><p>Kubernetes, Docker, Rancher, Jenkins, ArgoCD, Maven, Git, Jira</p></div>
+    <div><h3>Education</h3><p>Computer Science &amp; Engineering, 2015 to 2019. Shri Chithra Thirunal College of Engineering, 8.3 GPA</p></div>
+  </div>
+</div></section>
+<section class="band plum" id="projects"><div class="in split">
+  <div class="text">
+    <h2>DSA Skill Tracker</h2>
+    <p>Finds the gaps in your algorithm practice. A Chrome extension captures each solution as you submit it, and an AI worker reviews the code for complexity and patterns. The dashboard turns that into a skill map, rating trends and what to work on next.</p>
+    <ul class="pts"><li>Works with LeetCode, NeetCode and Codeforces</li><li>The API replies at once; analysis runs in the background from a queue</li><li>Private leaderboards, badges and study paths</li></ul>
+    <p class="tech">React, Fastify, FastAPI, PostgreSQL, Redis, Docker</p>
+    <p class="note">Private code. I ran it on my own server; it’s now retired.</p>
+  </div>
+  <ol class="flow" aria-label="How a submission is processed">
+    <li><b>Chrome extension</b><span>Captures the code and the verdict</span></li>
+    <li><b>Fastify API</b><span>Saves the submission and queues a job</span></li>
+    <li><b>Redis queue</b><span>Holds jobs until the worker is free</span></li>
+    <li><b>FastAPI worker</b><span>Asks a language model to review the code</span></li>
+    <li><b>React dashboard</b><span>Shows the skill map, trends and feedback</span></li>
+  </ol>
+</div></section>
+<section class="band"><div class="in split flip">
+  <figure class="chart">
+    <figcaption>Sung pitch tracked correctly, 300 humming clips</figcaption>
+    <div class="bar"><b>Clean recording</b><span>YIN</span><i style="width:76.8%">76.8%</i><span>SwiftF0</span><i class="on" style="width:94.3%">94.3%</i></div>
+    <div class="bar"><b>With loud background voices (10 dB)</b><span>YIN</span><i style="width:60.3%">60.3%</i><span>SwiftF0</span><i class="on" style="width:90.4%">90.4%</i></div>
+    <p class="note">Within 50 cents, on the public MIR-QBSH dataset. YIN is a classic pitch algorithm; SwiftF0 is a small open neural model.</p>
+  </figure>
+  <div class="text">
+    <h2>Play By Ear</h2>
+    <p>An Android ear trainer. It plays a note, chord or rhythm; you name it, sing it or tap it, and it tells you how close you were.</p>
+    <p>Judging a voice through a phone microphone is the hard part, so I tested pitch detectors on public singing datasets, with and without noise. The app grades with SwiftF0 and keeps YIN for the live display and as a fallback.</p>
+    <p class="tech">Kotlin, ONNX, Cloudflare Workers</p>
+    <p class="note">Private code.</p>
+  </div>
+</div></section>
+<section class="band sun"><div class="in split">
+  <div class="text">
+    <h2>FieldMon</h2>
+    <p>Turns an Android phone into a field monitor and remote for a Sony ZV-E10 II over Wi-Fi. It shows live view with the exposure tools found on professional monitors: false colour, zebras, focus peaking, waveform and vectorscope.</p>
+    <p>I also designed a small command language, so an AI assistant can suggest a setup. View changes apply straight away. Camera changes wait for a tap, and recording always asks separately.</p>
+    <p class="tech" style="color:inherit">Kotlin with no third-party libraries, PTP/IP, JavaScript</p>
+    <p class="note" style="color:inherit">Private code.</p>
+  </div>
+  <pre tabindex="0" aria-label="Example FieldMon commands"><code>fieldmon 1
+<span class="c"># applies straight away</span>
+show zebra on
+set zebra-level 85
+<span class="c"># waits for a tap</span>
+set iso 800
+set shutter 1/50
+<span class="c"># asks separately</span>
+rec start</code></pre>
+</div></section>
+<section class="band"><div class="in split">
+  <div class="text">
+    <h2>SwarSadhana</h2>
+    <p>A practice companion for Hindustani classical singing. It finds your Sa, tunes the tanpura to your voice, and shows the swaras as you sing.</p>
+    <ul class="pts"><li>All ten thaats and about 90 raagas</li><li>Exercises generated from each raaga’s own rules</li><li>Runs in the browser and works offline, with Android and iPhone versions</li></ul>
+    <p class="tech">Plain JavaScript, Web Audio, Java, Swift</p>
+    <a class="btn" href="https://jis0.github.io/swarsadhana/">Open SwarSadhana</a>
+  </div>
+  <img class="shot" src="img/swarsadhana-thaats.webp" width="500" height="1000" loading="lazy" alt="SwarSadhana screen listing thaats with their swaras">
+</div></section>
+<section class="band soft" id="java"><div class="in">
+  <h2>Java services and other work</h2>
+  <div class="list">
+    <article><h3>Bookstore catalogue service</h3><p>A Spring Boot service with paged products and error handling, tested with Testcontainers and built by GitHub Actions.</p><a href="https://github.com/JIS0/book-Store_Microservice">Code on GitHub</a></article>
+    <article><h3>Product sales API</h3><p>A REST API for products, sales and revenue, with role-based access, an IP allowlist and PDF export. Java 17, Spring Boot 3 and MySQL.</p><a href="https://github.com/JIS0/productApplication">Code on GitHub</a></article>
+    <article><h3>Multi-tenant CMS</h3><p>A headless content system with REST and GraphQL APIs, built with a hexagonal architecture on PostgreSQL and S3-compatible storage.</p><p class="note">In progress. Private code.</p></article>
+    <article><h3>Play By Hand</h3><p>An Android piano tutor that listens to a real keyboard through the microphone and waits until you play the right chord.</p><p class="note">Kotlin. Private code.</p></article>
+  </div>
+</div></section>
+</main>
+<footer class="band plum" id="contact"><div class="in">
+  <div class="text"><h2>Get in touch</h2><p>Email is the best way to reach me.</p></div>
+  <div class="row"><a class="btn hot" href="mailto:jisojoy@gmail.com">jisojoy@gmail.com</a><a class="btn ghost" href="https://www.linkedin.com/in/jisojoy">LinkedIn</a><a class="btn ghost" href="https://github.com/JIS0">GitHub</a></div>
+</div></footer>
+</body>
+</html>
