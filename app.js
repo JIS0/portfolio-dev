@@ -195,7 +195,7 @@
   mosaic($('#mosaic2'), { text: '.big' });
   const show = mosaic($('#mosaic'), { text: '.hero-text', sprite: true });
   const minis = $$('.minis button'), cap = $('#cap'), pause = $('#pause');
-  let at = 0, auto = !calm.matches;
+  let at = -1, auto = !calm.matches;
   const choose = i => {
     at = i; show(minis[i].dataset.s);
     minis.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
@@ -205,42 +205,11 @@
   minis.forEach((b, i) => b.onclick = () => { choose(i); setAuto(false); });
   pause.onclick = () => setAuto(!auto);
 
-  // Roles: tiles cover the old title and clear to show the new one, while the mosaic draws its picture
-  const tabs = $$('.roles button'), now = $('.now'), titles = $$('.now > span'), abouts = $$('.about p');
-  let intro = [], swap, rest = 0;
-  const role = i => {
-    if (tabs[i].getAttribute('aria-pressed') === 'true' && !titles[i].matches('.off')) { show(tabs[i].dataset.s); label(i); return; }
-    tabs.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-    abouts.forEach((p, j) => p.classList.toggle('off', i !== j));
-    show(tabs[i].dataset.s); label(i); rest = performance.now() + 4000;
-    const flip = () => titles.forEach((s, j) => s.classList.toggle('off', i !== j));
-    clearTimeout(swap); $$('.bits').forEach(b => b.remove());
-    if (calm.matches) return flip();
-    const bits = document.createElement('span'), w = now.offsetWidth + 12, h = now.offsetHeight + 4, z = 13;
-    bits.className = 'bits'; bits.setAttribute('aria-hidden', 'true');
-    for (let y = 0; y * z < h; y++) for (let x = 0; x * z < w; x++) {
-      const t = document.createElement('i'), r = Math.random();
-      t.style.cssText = `left:${x * z}px;top:${y * z}px;background:${r < .5 ? '#2447d8' : r < .75 ? '#8fa6ff' : r < .9 ? '#ffa26b' : '#fff'}`;
-      t.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.04)', offset: .3 }, { transform: 'scale(1.04)', offset: .65 }, { transform: 'scale(0)' }], { duration: 620, delay: x * z / w * 90 + r * 40, fill: 'both' });
-      bits.append(t);
-    }
-    now.append(bits);
-    // Every tile is closed between 316 and 403 ms, so the title changes unseen
-    swap = setTimeout(() => { flip(); swap = setTimeout(() => bits.remove(), 420); }, 360);
-  };
-  const label = i => {
-    minis.forEach(b => b.setAttribute('aria-pressed', 'false'));
-    cap.textContent = tabs[i].dataset.c; cap.href = tabs[i].dataset.h;
-  };
-  const stopIntro = () => { intro.forEach(clearTimeout); intro = []; };
-  tabs.forEach((b, i) => b.onclick = () => { stopIntro(); setAuto(false); role(i); });
-  minis.forEach(b => b.addEventListener('click', stopIntro));
-  pause.addEventListener('click', stopIntro);
-
-  setInterval(() => { if (auto && !intro.length && performance.now() > rest && !document.hidden && scrollY < innerHeight && !$('.made').matches(':hover,:focus-within')) choose((at + 1) % minis.length); }, 3200);
-  setAuto(auto); role(0);
-  // On arrival, run through the three roles once and settle on the first
-  if (!calm.matches) intro = [[1, 1100], [2, 2600], [0, 4100]].map(([i, t], n) => setTimeout(() => { role(i); if (n === 2) intro = []; }, t));
+  // The rocket opens, then the pictures take turns
+  show('rocket'); cap.textContent = 'How I deliver'; cap.href = '#ai';
+  const rest = performance.now() + 4000;
+  setInterval(() => { if (auto && performance.now() > rest && !document.hidden && scrollY < innerHeight && !$('.made').matches(':hover,:focus-within')) choose((at + 1) % minis.length); }, 3200);
+  setAuto(auto);
 
   // Phone layout: keep the pixel edge exactly where cobalt meets apricot
   const pair = $('.pair');
