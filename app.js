@@ -36,7 +36,7 @@
   });
 
   // Skills: show where each one was used
-  const NAMES = { fin: 'Financial.com', oracle: 'Oracle', tcs: 'TCS' };
+  const NAMES = { fin: 'Financial.com', oracle: 'Oracle', tcs: 'TCS', homelab: 'My homelab' };
   const nameOf = id => NAMES[id] || $('#' + id + ' h3').textContent;
   $$('.skills li').forEach(li => {
     const b = document.createElement('button');
@@ -51,6 +51,38 @@
       const links = li.dataset.in.split(' ').map(id => `<a href="#${id}">${nameOf(id)}</a>`);
       $('.where', li.closest('div')).innerHTML = `${b.textContent}: ${links.join(', ')}`;
     };
+  });
+
+  // Homelab: send a request down the cable and see which machine answers
+  const SAY = {
+    'tunnel dell': 'It comes in through the tunnel, then the Dell reads the file from its disk.',
+    acer: 'My Mac sends the clip over the home network, and a vision model on the Predator’s graphics card describes it.'
+  };
+  const net = $('.net'), told = $('.try p');
+  let trip = 0;
+  $$('.try button').forEach(b => b.onclick = async () => {
+    const id = ++trip, stops = b.dataset.r.split(' ').map(n => $(`[data-n=${n}]`, net));
+    $$('.packet', net).forEach(p => p.remove());
+    $$('li', net).forEach(l => l.classList.remove('on'));
+    told.textContent = SAY[b.dataset.r];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return stops.forEach(s => s.classList.add('on'));
+    const down = innerWidth <= 760, end = b.dataset.r === 'acer' ? (down ? net.clientHeight : net.clientWidth) - 8 : 0;
+    const p = document.createElement('li');
+    p.className = 'packet'; p.setAttribute('aria-hidden', 'true'); net.append(p);
+    let at = down ? [0, end] : [end, 0];
+    const to = async q => {
+      const far = Math.hypot(q[0] - at[0], q[1] - at[1]), t = v => `translate(${v[0]}px,${v[1]}px)`;
+      await p.animate([{ transform: t(at) }, { transform: t(q) }], { duration: Math.max(120, far * 1.6), fill: 'forwards' }).finished;
+      at = q;
+    };
+    for (const s of stops) {
+      const on = down ? [0, s.offsetTop + s.firstElementChild.offsetHeight / 2 - 4] : [s.offsetLeft + s.offsetWidth / 2 - 4, 0], tip = down ? [24, on[1]] : [on[0], 40];
+      await to(on); await to(tip);
+      if (id !== trip) return;
+      s.classList.add('on');
+      if (s !== stops[stops.length - 1]) await to(on);
+    }
+    p.remove();
   });
 
   // One question from Play By Ear
