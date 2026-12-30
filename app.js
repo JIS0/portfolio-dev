@@ -90,4 +90,92 @@
     };
     ans.append(b);
   });
+
+  // Mosaic: a field of tiles that turns from cobalt to apricot, with pixel art built on the same grid
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const SPR = JSON.parse($('#sprites').textContent);
+  const INK = { K: '#14172b', W: '#ffffff', B: '#2447d8', O: '#ee7a3c' };
+  const hash = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+  const STOPS = [[0, 32, 64, 205], [.34, 40, 78, 226], [.52, 128, 152, 246], [.66, 255, 226, 208], [1, 255, 158, 100]];
+  const LUT = Array.from({ length: 128 }, (_, i) => {
+    const t = i / 127, k = Math.max(1, STOPS.findIndex(s => s[0] >= t)), a = STOPS[k - 1], b = STOPS[k], f = (t - a[0]) / (b[0] - a[0]);
+    return [1, 2, 3].map(c => a[c] + (b[c] - a[c]) * f);
+  });
+  const mosaic = (canvas, opts) => {
+    const g = canvas.getContext('2d'), host = canvas.parentElement;
+    let w, h, c, cols, rows, trail, ripples = [], stage, raf = 0, last = 0, seen = false, box;
+    let from = null, to = opts.sprite ? 'cup' : null, began = -1e9;
+    const size = () => {
+      const r = host.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      w = r.width; h = r.height; c = w < 760 ? 16 : 24;
+      canvas.width = w * d; canvas.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+      cols = Math.ceil(w / c); rows = Math.ceil(h / c); trail = new Float32Array(cols * rows);
+      const t = $(opts.text, host).getBoundingClientRect();
+      box = { side: w > 1040, x: t.right - r.left, y: t.bottom - r.top };
+      if (opts.sprite) { const s = $('.stage', host).getBoundingClientRect(); stage = [Math.round((s.left - r.left) / c), Math.round((s.top - r.top) / c)]; }
+      paint(performance.now());
+    };
+    const paint = now => {
+      const T = calm.matches ? 0 : now / 1000, dt = Math.min(.1, (now - last) / 1000); last = now;
+      ripples = ripples.filter(p => now - p.t < 1400);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const px = (x + .5) * c, py = (y + .5) * c, i = y * cols + x, r = hash(x, y);
+        // How far this tile is past the text, so words always sit on solid cobalt
+        const p = box.side ? (px - box.x + (py / h - .5) * 180) / Math.max(260, (w - box.x) * .9) : (py - box.y - 8 + (px / w - .5) * 60) / Math.max(200, (h - box.y) * .6);
+        let v = .3 + p * .7 + (r - .5) * .22 * Math.min(1, Math.max(0, p * 3 + .5)) + Math.sin(T * .8 + x * .35 + y * .22) * .035 + Math.sin(T * 1.7 + r * 6.3) * .03;
+        if (p < 0) v = Math.min(v, .33);
+        v = Math.max(.02 + r * .3, Math.min(1, v));
+        trail[i] = Math.max(0, trail[i] - dt * 1.6);
+        let glow = trail[i];
+        for (const q of ripples) { const a = (now - q.t) / 1400, e = Math.abs(Math.hypot(px - q.x, py - q.y) - a * 420); if (e < c * 1.4) glow = Math.max(glow, (1 - a) * .8); }
+        const k = LUT[Math.round(v * 127)], m = glow * (p < .1 ? .17 : .5);
+        g.fillStyle = `rgb(${k.map(n => Math.round(n + (255 - n) * m)).join()})`;
+        g.fillRect(x * c, y * c, c, c);
+      }
+      g.fillStyle = 'rgba(255,255,255,.07)';
+      for (let x = 1; x < cols; x++) g.fillRect(x * c, 0, 1, h);
+      for (let y = 1; y < rows; y++) g.fillRect(0, y * c, w, 1);
+      if (to) for (let i = 0; i < 256; i++) {
+        const X = i % 16, Y = i >> 4, a = from ? SPR[from][i] : '.', b = SPR[to][i];
+        const t = Math.min(1, Math.max(0, (now - began - hash(X, Y) * 420 - (15 - Y) * 14) / 340));
+        const ch = a === b || t >= .5 ? b : a, s = a === b ? 1 : Math.abs(t - .5) * 2;
+        if (ch === '.') continue;
+        g.fillStyle = INK[ch]; const z = c * s, o = (c - z) / 2;
+        g.fillRect((stage[0] + X) * c + o, (stage[1] + Y) * c + o, z, z);
+      }
+    };
+    const loop = now => { raf = requestAnimationFrame(loop); if (now - last > 32) paint(now); };
+    const run = () => { cancelAnimationFrame(raf); raf = 0; if (seen && !calm.matches && !document.hidden) raf = requestAnimationFrame(loop); else if (w) paint(performance.now()); };
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }).observe(host);
+    new ResizeObserver(size).observe(host);
+    document.addEventListener('visibilitychange', run); calm.addEventListener('change', run);
+    host.addEventListener('pointermove', e => {
+      const r = host.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, R = 3;
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+        const X = Math.floor(mx / c) + x, Y = Math.floor(my / c) + y, f = 1 - Math.hypot(x, y) / (R + .5);
+        if (f > 0 && X >= 0 && Y >= 0 && X < cols && Y < rows) trail[Y * cols + X] = Math.max(trail[Y * cols + X], f);
+      }
+    });
+    host.addEventListener('pointerdown', e => { const r = host.getBoundingClientRect(); ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }); });
+    document.fonts && document.fonts.ready.then(size);
+    return k => { if (k === to) return; from = to; to = k; began = calm.matches ? -1e9 : performance.now(); if (!raf) paint(performance.now()); };
+  };
+  mosaic($('#mosaic2'), { text: '.big' });
+  const show = mosaic($('#mosaic'), { text: '.hero-text', sprite: true });
+  const minis = $$('.minis button'), cap = $('#cap'), pause = $('#pause');
+  let at = 0, auto = !calm.matches;
+  const choose = i => {
+    at = i; show(minis[i].dataset.s);
+    minis.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+    cap.textContent = minis[i].getAttribute('aria-label'); cap.href = minis[i].dataset.h;
+  };
+  const setAuto = on => { auto = on; pause.textContent = on ? 'Pause' : 'Play'; };
+  minis.forEach((b, i) => b.onclick = () => { choose(i); setAuto(false); });
+  pause.onclick = () => setAuto(!auto);
+  setInterval(() => { if (auto && !document.hidden && scrollY < innerHeight && !$('.made').matches(':hover,:focus-within')) choose((at + 1) % minis.length); }, 3200);
+  setAuto(auto); choose(0);
+
+  // Phone layout: keep the pixel edge exactly where cobalt meets apricot
+  const pair = $('.pair');
+  new ResizeObserver(() => pair.style.setProperty('--split', pair.children[0].offsetHeight + 'px')).observe(pair);
 })();
