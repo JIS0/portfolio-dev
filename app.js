@@ -211,6 +211,29 @@
   setInterval(() => { if (auto && performance.now() > rest && !document.hidden && scrollY < innerHeight && !$('.made').matches(':hover,:focus-within')) choose((at + 1) % minis.length); }, 3200);
   setAuto(auto);
 
+  // Role line: shows all three roles at rest, cycles while the mouse is over it, and steps on a click or tap
+  const line = $('.role'), flip = document.createElement('button');
+  flip.type = 'button'; flip.setAttribute('aria-label', line.textContent);
+  ['', 'Backend engineer', 'Product manager', 'Forward deployed engineer'].forEach(t => {
+    const s = document.createElement('span');
+    s.textContent = t || line.textContent; s.className = t ? 'one' : 'all on'; flip.append(s);
+  });
+  line.replaceChildren(flip);
+  let turn = 0, over = false, timer;
+  const turnTo = n => {
+    if (n === turn) return;
+    [...flip.children].forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('out', i === turn); });
+    turn = n;
+  };
+  const next = () => {
+    turnTo(over ? turn % 3 + 1 : (turn + 1) % 4);
+    clearTimeout(timer); if (over && !calm.matches) timer = setTimeout(next, 1600);
+  };
+  const still = () => { clearTimeout(timer); over = false; turnTo(0); };
+  flip.onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; clearTimeout(timer); if (!calm.matches) timer = setTimeout(next, 120); } };
+  flip.onpointerleave = e => { if (e.pointerType === 'mouse') still(); };
+  flip.onclick = next; flip.onblur = still;
+
   // Phone layout: keep the pixel edge exactly where cobalt meets apricot
   const pair = $('.pair');
   new ResizeObserver(() => pair.style.setProperty('--split', pair.children[0].offsetHeight + 'px')).observe(pair);
