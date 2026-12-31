@@ -211,7 +211,7 @@
   setInterval(() => { if (auto && performance.now() > rest && !document.hidden && scrollY < innerHeight && !$('.made').matches(':hover,:focus-within')) choose((at + 1) % minis.length); }, 3200);
   setAuto(auto);
 
-  // Role line: shows all three roles at rest, cycles while the mouse is over it, and steps on a click or tap
+  // Role line: cycles through the roles, and holds still on all three while pointed at, focused or tapped
   const line = $('.role'), flip = document.createElement('button');
   flip.type = 'button'; flip.setAttribute('aria-label', line.textContent);
   ['', 'Backend engineer', 'Product manager', 'Forward deployed engineer'].forEach(t => {
@@ -219,20 +219,25 @@
     s.textContent = t || line.textContent; s.className = t ? 'one' : 'all on'; flip.append(s);
   });
   line.replaceChildren(flip);
-  let turn = 0, over = false, timer;
+  let turn = 0, shown = 0, over = false, held = false, kind = '', timer;
   const turnTo = n => {
     if (n === turn) return;
     [...flip.children].forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('out', i === turn); });
-    turn = n;
+    turn = n; shown = n || shown;
   };
-  const next = () => {
-    turnTo(over ? turn % 3 + 1 : (turn + 1) % 4);
-    clearTimeout(timer); if (over && !calm.matches) timer = setTimeout(next, 1600);
+  const roll = () => {
+    clearInterval(timer);
+    if (over || held || calm.matches) return turnTo(0);
+    const step = () => { if (!document.hidden) turnTo(shown % 3 + 1); };
+    step(); timer = setInterval(step, 2200);
   };
-  const still = () => { clearTimeout(timer); over = false; turnTo(0); };
-  flip.onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; clearTimeout(timer); if (!calm.matches) timer = setTimeout(next, 120); } };
-  flip.onpointerleave = e => { if (e.pointerType === 'mouse') still(); };
-  flip.onclick = next; flip.onblur = still;
+  flip.onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; roll(); } };
+  flip.onpointerleave = e => { if (e.pointerType === 'mouse') { over = false; roll(); } };
+  flip.onfocus = () => { if (flip.matches(':focus-visible')) { over = true; roll(); } };
+  flip.onblur = () => { if (over && !flip.matches(':hover')) { over = false; roll(); } };
+  flip.onpointerdown = e => kind = e.pointerType;
+  flip.onclick = () => { if (kind === 'touch') { held = !held; roll(); } };
+  calm.addEventListener('change', roll); roll();
 
   // Phone layout: keep the pixel edge exactly where cobalt meets apricot
   const pair = $('.pair');
